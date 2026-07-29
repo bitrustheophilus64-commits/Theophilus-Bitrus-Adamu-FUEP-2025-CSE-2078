@@ -1,0 +1,93 @@
+"""
+academic_portal.py
+Student and Department classes with full encapsulation and validation.
+"""
+
+class Student:
+    """Secure Student record with private attributes and validated access."""
+    
+    def __init__(self, matric_number: str, full_name: str, initial_balance: float = 0.0):
+        """
+        Constructor with validation.
+        :param matric_number: non-empty string
+        :param full_name: any string
+        :param initial_balance: must be >= 0
+        """
+        if not matric_number or not isinstance(matric_number, str):
+            raise ValueError("Matric number must be a non-empty string.")
+        if initial_balance < 0:
+            raise ValueError("Initial tuition balance cannot be negative.")
+        
+        self.__matric_number = matric_number
+        self.__full_name = full_name
+        self.__cgpa = 0.0          # default
+        self.__tuition_balance = initial_balance
+
+    # ----- Getters for all private attributes (safe read) -----
+    def get_matric_number(self) -> str:
+        return self.__matric_number
+
+    def get_full_name(self) -> str:
+        return self.__full_name
+
+    def get_cgpa(self) -> float:
+        return self.__cgpa
+
+    def get_tuition_balance(self) -> float:
+        return self.__tuition_balance
+
+    # ----- Mutators with validation -----
+    def update_cgpa(self, new_cgpa: float) -> None:
+        """
+        Update CGPA only if it is between 0.00 and 5.00 inclusive.
+        Raises ValueError for out-of-range values.
+        """
+        if not (0.0 <= new_cgpa <= 5.0):
+            raise ValueError(f"CGPA must be between 0.0 and 5.0; got {new_cgpa}")
+        self.__cgpa = new_cgpa
+
+    def pay_tuition(self, amount: float) -> None:
+        """
+        Reduce tuition balance by a positive amount.
+        Raises ValueError if amount <= 0.
+        """
+        if amount <= 0:
+            raise ValueError("Payment amount must be positive.")
+        self.__tuition_balance -= amount
+
+    # ----- Destructor -----
+    def __del__(self):
+        """Log session closure when object is garbage-collected."""
+        print(f"[SESSION CLOSED] Student record for {self.__full_name} "
+              f"(Matric: {self.__matric_number}) deallocated.")
+
+
+class Department:
+    """Manages a list of Student objects and generates honors roll."""
+    
+    def __init__(self, dept_name: str):
+        self.dept_name = dept_name
+        self.__students = []   # private list
+
+    def add_student(self, student_obj: Student) -> None:
+        """
+        Add a Student instance to the department.
+        Raises TypeError if not a Student object.
+        """
+        if not isinstance(student_obj, Student):
+            raise TypeError("Only Student objects can be added.")
+        self.__students.append(student_obj)
+
+    def generate_honors_roll(self) -> None:
+        """
+        Print all students with CGPA >= 3.50.
+        Uses public get_cgpa() to read private data.
+        """
+        print(f"\n--- Honors Roll for {self.dept_name} ---")
+        honors = [s for s in self.__students if s.get_cgpa() >= 3.50]
+        if not honors:
+            print("No students with CGPA >= 3.50.")
+        else:
+            for student in honors:
+                print(f"  - {student.get_full_name()} (Matric: {student.get_matric_number()}) "
+                      f"CGPA: {student.get_cgpa():.2f}")
