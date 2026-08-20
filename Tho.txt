@@ -1,0 +1,26 @@
+① Properties of an effective hash function
+
+· Deterministic – Same input always produces the same hash.
+· Fast computation – O(1) time complexity for practical use.
+· Uniform distribution – Maps keys evenly across the hash table to minimize collisions.
+· Minimal collisions – Different keys should rarely produce the same hash (collision resistance).
+· Avalanche effect – A small change in input (e.g., 1 bit) drastically changes the output.
+· Pre-image resistance – Infeasible to reverse-engineer the original key from its hash (for cryptographic use).
+· Fixed output length – Produces a consistent-size hash regardless of input size.
+
+---
+
+② Load factor (α)
+
+Definition:
+α = n / m
+(n = number of stored entries, m = size of hash table array)
+
+Significance:
+
+· α < 1 → Open addressing works well (probing).
+· α > 1 → Only possible with chaining (linked lists per bucket).
+· Typical threshold: ~0.75 (Java HashMap) – triggers rehashing (resizing) when exceeded.
+· Performance trade-off:
+  · Low α → wasted memory but faster ops.
+  · High α → better memory usage but slower lookups/inserts (more collisions).
